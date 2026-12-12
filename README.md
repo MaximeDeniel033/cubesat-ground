@@ -76,6 +76,9 @@ Le workflow `.github/workflows/ci-cd.yml` est déclenché automatiquement à cha
 2. **Déploiement continu (`deploy-pages`) :**
    * Exécuté après réussite de `test-and-verify`.
    * Publie le contenu de `src/`, le badge SVG et le rapport de couverture HTML sur **GitHub Pages** (sans polluer l'historique de `main`).
+3. **Vérification post-déploiement (`smoke-test`) :**
+   * Exécuté après `deploy-pages` sur l'URL déployée (`page_url`).
+   * Vérifie via `.github/scripts/smoke-test.mjs` que l'application (`index.html`, `styles.css`, `app.js`, `telemetry.js`), le badge SVG et le rapport HTML répondent en HTTP `200` avec le contenu attendu.
 
 ### Correspondance avec les environnements du cours
 

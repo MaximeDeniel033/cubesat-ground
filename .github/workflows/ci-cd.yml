@@ -72,6 +72,8 @@ jobs:
     needs: test-and-verify
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     permissions:
       contents: read
       pages: write
@@ -110,3 +112,23 @@ jobs:
       - name: Déployer sur GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  smoke-test:
+    needs: deploy-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Récupérer les sources
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Exécuter le test de fumée post-déploiement
+        env:
+          SMOKE_BASE_URL: ${{ needs.deploy-pages.outputs.page_url }}
+        run: node .github/scripts/smoke-test.mjs
