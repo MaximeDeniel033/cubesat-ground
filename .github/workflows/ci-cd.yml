@@ -33,14 +33,32 @@ jobs:
       - name: Installer les dépendances npm
         run: npm ci
 
-      - name: Exécuter les tests unitaires
-        run: npm run test:unit
+      - name: Exécuter les tests unitaires avec couverture
+        run: npm run test:coverage
+
+      - name: Générer le badge SVG et le rapport HTML de couverture
+        run: node .github/scripts/generate-coverage-assets.mjs
 
       - name: Installer Chromium (headless shell) et ses dépendances
         run: npx playwright install --with-deps --only-shell chromium
         
       - name: Exécuter les tests fonctionnels (E2E)
         run: npm run test:e2e
+
+      - name: Préparer les artefacts de couverture pour GitHub Pages
+        if: success()
+        run: |
+          mkdir -p coverage-site/badges coverage-site/coverage
+          cp badges/coverage.svg coverage-site/badges/
+          cp coverage/index.html coverage/lcov.info coverage-site/coverage/
+
+      - name: Publier les artefacts de couverture
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-assets
+          path: coverage-site/
+          retention-days: 7
 
       - name: Publier le rapport Playwright en cas d'échec
         if: failure()
@@ -70,13 +88,24 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Préparer le répertoire statique (_site/)
+        run: |
+          mkdir -p _site
+          cp -a src/. _site/
+
+      - name: Récupérer le badge et le rapport de couverture
+        uses: actions/download-artifact@v7
+        with:
+          name: coverage-assets
+          path: _site
+
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v6
 
-      - name: Empaqueter les fichiers statiques (src/)
+      - name: Empaqueter les fichiers statiques (_site/)
         uses: actions/upload-pages-artifact@v5
         with:
-          path: "src"
+          path: "_site"
 
       - name: Déployer sur GitHub Pages
         id: deployment

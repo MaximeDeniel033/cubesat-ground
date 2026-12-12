@@ -1,5 +1,7 @@
 # Station Sol CubeSat 3U - MVP (Atelier DevOps)
 
+[![Couverture des tests](https://maximedeniel033.github.io/cubesat-ground/badges/coverage.svg)](https://maximedeniel033.github.io/cubesat-ground/coverage/)
+
 Application web statique (Vanilla JS, ES Modules) simulant l'interface de réception, de décodage et d'archivage de télémétrie de la station sol du projet CubeSat 3U.
 
 Ce dépôt sert de base à un atelier :
@@ -57,6 +59,7 @@ Une alerte (`alert: true`) est déclenchée lorsque la batterie est inférieure 
 | Commande | Rôle | Outil |
 | :--- | :--- | :--- |
 | `npm run test:unit` | Exécute les tests unitaires sur le parseur et les fenêtres de passage | `node --test`[cite: 12] |
+| `npm run test:coverage` | Exécute les tests unitaires avec mesure de couverture LCOV (`src/`) | `node --test --experimental-test-coverage` |
 | `npm run test:e2e` | Exécute les tests fonctionnels dans un navigateur headless | Playwright[cite: 14] |
 | `npm test` | Enchaîne les tests unitaires puis les tests fonctionnels | `node --test` + Playwright[cite: 12, 14] |
 
@@ -66,12 +69,13 @@ Le workflow `.github/workflows/ci-cd.yml` est déclenché automatiquement à cha
 
 1. **Intégration & Vérification (`test-and-verify`) :**
    * Récupération des sources et installation des dépendances (`npm ci`).
-   * Exécution des tests unitaires (`npm run test:unit`).
+   * Exécution des tests unitaires avec mesure de couverture LCOV (`npm run test:coverage`).
+   * Génération locale du badge SVG (`badges/coverage.svg`) et du rapport HTML (`coverage/index.html`) sans service tiers.
    * Exécution des tests fonctionnels (`npm run test:e2e`).
    * *Si un test échoue, le job s'arrête et bloque l'étape de déploiement.*
 2. **Déploiement continu (`deploy-pages`) :**
-   * Exécuté uniquement sur `push` vers `main` après réussite de `test-and-verify`.
-   * Publie le contenu de `src/` sur **GitHub Pages**.
+   * Exécuté après réussite de `test-and-verify`.
+   * Publie le contenu de `src/`, le badge SVG et le rapport de couverture HTML sur **GitHub Pages** (sans polluer l'historique de `main`).
 
 ### Correspondance avec les environnements du cours
 
