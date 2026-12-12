@@ -7,11 +7,9 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
-# Permissions minimales par défaut ; Pages n'est élevé que sur le job de déploiement
 permissions:
   contents: read
 
-# Annule les runs CI obsolètes d'une même branche / PR
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -60,7 +58,6 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    # Un déploiement en cours n'est jamais interrompu, les suivants attendent
     concurrency:
       group: "pages"
       cancel-in-progress: false
