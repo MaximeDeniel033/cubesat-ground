@@ -53,3 +53,4 @@ Tout ajout ou modification de fonctionnalité suit le cycle **ATDD (Acceptance T
 - `playwright-e2e-verification` : écriture et débogage des tests d'acceptation Playwright.
 - `telemetry-domain-tdd` : évolution et tests unitaires du parseur de télémétrie et des fenêtres de passage.
 - `ci-cd-pages-check` : vérification de conformité avec le pipeline GitHub Actions et GitHub Pages.
+- `github-coverage-badge` : ajout d'un badge SVG de couverture et d'un rapport HTML sans service tiers via GitHub Actions et GitHub Pages.
