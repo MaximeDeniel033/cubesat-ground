@@ -27,7 +27,7 @@ Application web statique (**Vanilla JS**, **ES Modules**, `"type": "module"`) si
 
 - **Format `v1`** : `SAT1|BAT:85|TEMP:21|MODE:NOMINAL`
 - **Format `v2`** : `V2|SAT1|BAT:64|TEMP:28|SOLAR:1|MODE:PAYLOAD`
-- **Condition d'alerte** : `alert: true` si `BAT < 20`, `TEMP > 45`, ou valeur numérique invalide (`NaN`).
+- **Validation et alerte** : une trame sans `BAT` ou `TEMP` numérique valide est rejetée (`valid: false`). Si valide, `alert: true` si `BAT < 20` ou `TEMP > 45`.
 - **Fenêtre de passage** : `evaluatePassWindow(elevationDeg, minElevationDeg = 15)` retourne `visible: elevationDeg >= minElevationDeg`.
 - **Déploiement statique** : tout le code exécuté dans le navigateur doit résider dans `src/` et utiliser uniquement des chemins relatifs (`./styles.css`, `./app.js`, `./telemetry.js`) sans étape de build.
 
