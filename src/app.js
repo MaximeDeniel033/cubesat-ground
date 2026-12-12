@@ -1,4 +1,4 @@
-import { parseTelemetryFrame, evaluatePassWindow } from "./telemetry.js";
+import { parseTelemetryFrame, evaluatePassWindow, countAlerts } from "./telemetry.js";
 
 const history = [];
 
@@ -9,8 +9,16 @@ export function initApp(doc = document) {
   const passStatus = doc.getElementById("pass-status");
   const feedback = doc.getElementById("feedback");
   const tbody = doc.getElementById("telemetry-rows");
+  const alertCount = doc.getElementById("alert-count");
 
   if (!form || !input || !tbody) return;
+
+  const updateAlertCount = () => {
+    if (!alertCount) return;
+    const totalAlerts = countAlerts(history);
+    alertCount.textContent = String(totalAlerts);
+    alertCount.dataset.hasAlerts = String(totalAlerts > 0);
+  };
 
   const updatePass = () => {
     const elev = Number(elevationInput?.value ?? 0);
@@ -27,6 +35,7 @@ export function initApp(doc = document) {
 
   elevationInput?.addEventListener("input", updatePass);
   updatePass();
+  updateAlertCount();
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -39,6 +48,7 @@ export function initApp(doc = document) {
     }
 
     history.unshift(parsed);
+    updateAlertCount();
     feedback.textContent = parsed.alert
       ? `Alerte détectée sur ${parsed.satId} (${parsed.version})`
       : `Trame ${parsed.version} archivée pour ${parsed.satId}`;

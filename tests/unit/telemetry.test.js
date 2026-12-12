@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseTelemetryFrame, evaluatePassWindow } from "../../src/telemetry.js";
+import { parseTelemetryFrame, evaluatePassWindow, countAlerts } from "../../src/telemetry.js";
 
 test("parse une trame v1 nominale", () => {
   const res = parseTelemetryFrame("SAT1|BAT:85|TEMP:21|MODE:NOMINAL");
@@ -50,4 +50,17 @@ test("rejette une trame sans champ BAT ou avec valeur numérique invalide", () =
   assert.equal(parseTelemetryFrame("SAT1|TEMP:22|MODE:NOMINAL").valid, false);
   assert.equal(parseTelemetryFrame("SAT1|BAT:80|TEMP:ABC|MODE:NOMINAL").valid, false);
   assert.equal(parseTelemetryFrame("SAT1|BAT:|TEMP:22|MODE:NOMINAL").valid, false);
+});
+
+test("compte le nombre de trames en alerte dans un historique", () => {
+  assert.equal(countAlerts([]), 0);
+  assert.equal(
+    countAlerts([
+      { valid: true, alert: false },
+      { valid: true, alert: true },
+      { valid: true, alert: true },
+      { valid: false, alert: true },
+    ]),
+    2
+  );
 });

@@ -34,3 +34,26 @@ test("rejette une trame tronquée sans champ TEMP", async ({ page }) => {
   await expect(page.locator("#feedback")).toContainText("Erreur : Champ TEMP manquant");
   await expect(page.locator("#telemetry-rows tr")).toHaveCount(0);
 });
+
+test("affiche et met à jour le compteur de trames en alerte", async ({ page }) => {
+  await page.goto("/");
+
+  const alertCount = page.locator("#alert-count");
+  await expect(alertCount).toHaveText("0");
+
+  await page.fill("#telemetry-input", "SAT1|BAT:85|TEMP:25|MODE:NOMINAL");
+  await page.click('button[type="submit"]');
+  await expect(alertCount).toHaveText("0");
+
+  await page.fill("#telemetry-input", "SAT1|BAT:15|TEMP:25|MODE:SAFE");
+  await page.click('button[type="submit"]');
+  await expect(alertCount).toHaveText("1");
+
+  await page.fill("#telemetry-input", "V2|SAT1|BAT:70|TEMP:50|SOLAR:1|MODE:PAYLOAD");
+  await page.click('button[type="submit"]');
+  await expect(alertCount).toHaveText("2");
+
+  await page.fill("#telemetry-input", "TRAME_INVALIDE");
+  await page.click('button[type="submit"]');
+  await expect(alertCount).toHaveText("2");
+});

@@ -74,3 +74,8 @@ export function evaluatePassWindow(elevationDeg, minElevationDeg = 15) {
     minElevationDeg,
   };
 }
+
+export function countAlerts(frames = []) {
+  if (!Array.isArray(frames)) return 0;
+  return frames.filter((frame) => frame && frame.valid !== false && frame.alert === true).length;
+}

@@ -69,3 +69,12 @@ td {
   color: #b91c1c;
   font-weight: 600;
 }
+
+.alert-summary {
+  margin: 0.25rem 0 0.75rem;
+  font-weight: 500;
+}
+
+#alert-count[data-has-alerts="true"] {
+  color: #b45309;
+}
